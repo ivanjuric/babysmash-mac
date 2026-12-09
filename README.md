@@ -6,11 +6,13 @@ This family edition builds on [James Montemagno’s native Swift port](https://g
 
 ## Screenshots
 
-![Croatian alphabet play showing LJ, D and the number 3 beside a smiling square and star.](docs/screenshots/croatian-play.png)
+Croatian keyboard play with **Č**, **Ž** and **3** in the Underwater theme.
 
-| Croatian welcome screen | Bilingual speech settings |
-| --- | --- |
-| ![Hrvatski selected as the play language above the Započni igru button.](docs/screenshots/welcome-hr.png) | ![Settings with speech and bilingual mode enabled, Croatian as the play language, and English as the second language.](docs/screenshots/bilingual-settings.png) |
+![Croatian letters and a number surrounded by colorful smiling shapes on a deep blue background.](docs/screenshots/croatian-play.png)
+
+Choose **Hrvatski** on the welcome screen and click **Započni igru** to start.
+
+<img src="docs/screenshots/welcome-hr.png" width="800" alt="The Croatian welcome screen with the play language selector, keyboard instructions and start button.">
 
 ## Parent controls
 
@@ -22,6 +24,10 @@ This family edition builds on [James Montemagno’s native Swift port](https://g
 | Discover every letter on any keyboard | Enable **Explore the alphabet with any letter key**. Each letter key draws from the full play alphabet, including Croatian DŽ, LJ and NJ. |
 | Use the typed letter | Leave alphabet exploration off. Select a Croatian keyboard in macOS for direct access to č, ć, đ, š and ž. |
 | Change the interface language | In macOS **System Settings → General → Language & Region → Applications**, set BabySmash to Croatian or English, then reopen it. The play language is selected separately inside the game. |
+
+With **Bilingual Mode** on, the game alternates between Croatian and English as your child plays.
+
+<img src="docs/screenshots/bilingual-settings.png" width="592" alt="Language settings showing Hrvatski as the play language and English as the secondary language with bilingual mode on.">
 
 The full-screen play window consumes ordinary keys. **Settings → Baby Safety → Block System Keys** adds protection against shortcuts such as ⌘Tab and requires macOS Accessibility permission. macOS retains control of hardware buttons and some system gestures. Another way to bring up the exit confirmation is to tap the period key twenty times within ten seconds.
 
