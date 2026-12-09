@@ -4,6 +4,14 @@ Open **BabySmash.app**, choose **Hrvatski** or **English**, then click **Start p
 
 This family edition builds on [James Montemagno’s native Swift port](https://github.com/jamesmontemagno/babysmash-mac) of [Scott Hanselman’s BabySmash](https://github.com/shanselman/babysmash). If English is enough, the existing Mac port has a [prebuilt ZIP](https://github.com/jamesmontemagno/babysmash-mac/releases/latest). Its v0.0.6 release includes ten interface languages. This edition adds Croatian gameplay and a Croatian interface, and ships English and Croatian play packs.
 
+## Screenshots
+
+![Croatian alphabet play showing LJ, D and the number 3 beside a smiling square and star.](docs/screenshots/croatian-play.png)
+
+| Croatian welcome screen | Bilingual speech settings |
+| --- | --- |
+| ![Hrvatski selected as the play language above the Započni igru button.](docs/screenshots/welcome-hr.png) | ![Settings with speech and bilingual mode enabled, Croatian as the play language, and English as the second language.](docs/screenshots/bilingual-settings.png) |
+
 ## Parent controls
 
 | Action | How |
