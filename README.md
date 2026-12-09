@@ -1,152 +1,42 @@
-# BabySmash for macOS 🍼
+# BabySmash for Mac · Hrvatski / English
 
-A macOS port of [Scott Hanselman's BabySmash](https://github.com/shanselman/babysmash) - a fun app that displays colorful shapes, letters, and sounds when babies press keys or interact with the mouse.
+Open **BabySmash.app**, choose **Hrvatski** or **English**, then click **Start playing**. The app remembers the play language. Keys make letters, numbers and smiling shapes. Click for a shape or drag to paint. Speech is on at first launch. Choose giggles or silence in Settings.
 
-![macOS](https://img.shields.io/badge/macOS-14.0+-blue?style=flat-square&logo=apple)
-![Swift](https://img.shields.io/badge/Swift-5.9+-orange?style=flat-square&logo=swift)
-![SwiftUI](https://img.shields.io/badge/SwiftUI-5.0-purple?style=flat-square)
+This family edition builds on [James Montemagno’s native Swift port](https://github.com/jamesmontemagno/babysmash-mac) of [Scott Hanselman’s BabySmash](https://github.com/shanselman/babysmash). If English is enough, the existing Mac port has a [prebuilt ZIP](https://github.com/jamesmontemagno/babysmash-mac/releases/latest). Its v0.0.6 release includes ten interface languages. This edition adds Croatian gameplay and a Croatian interface, and ships English and Croatian play packs.
 
-## Features
+## Parent controls
 
-- 🎨 **Colorful Shapes** - Circles, stars, hearts, hexagons, triangles, and more appear on screen
-- 🔤 **Letters & Numbers** - Typed characters display in bright, child-friendly colors
-- 🔊 **Sound Effects** - Laughter sounds, speech synthesis, or silent mode
-- 🖱️ **Mouse Drawing** - Drag the mouse to leave colorful trails
-- 😊 **Friendly Faces** - Shapes can display cute faces
-- 📝 **Word Detection** - Recognizes typed words and speaks them aloud
-- ♿ **Accessibility Features** - Comprehensive support for children with special needs
-- ⚙️ **Customizable** - Adjust fade timing, sound modes, and more
+| Action | How |
+| --- | --- |
+| Open settings | **⌥S** (Option–S) |
+| Quit | **⌥⌘Q** (Option–Command–Q), then confirm |
+| Alternate spoken languages | Open **Settings → Language → Bilingual Mode** and choose the second language |
+| Discover every letter on any keyboard | Enable **Explore the alphabet with any letter key**. Each letter key draws from the full play alphabet, including Croatian DŽ, LJ and NJ. |
+| Use the typed letter | Leave alphabet exploration off. Select a Croatian keyboard in macOS for direct access to č, ć, đ, š and ž. |
+| Change the interface language | In macOS **System Settings → General → Language & Region → Applications**, set BabySmash to Croatian or English, then reopen it. The play language is selected separately inside the game. |
 
-## Requirements
+The full-screen play window consumes ordinary keys. **Settings → Baby Safety → Block System Keys** adds protection against shortcuts such as ⌘Tab and requires macOS Accessibility permission. macOS retains control of hardware buttons and some system gestures. Another way to bring up the exit confirmation is to tap the period key twenty times within ten seconds.
 
-- macOS 14.0 (Sonoma) or later
-- Xcode 16.0 or later
+Speech uses the selected language’s macOS voice. If a voice is missing, add it under **Accessibility → Read & Speak** (called **Spoken Content** on older releases). The game can also be played silently.
 
-## Installation
+## Add a play language or a picture alphabet
 
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/jamesmontemagno/babysmash-mac.git
-   cd babysmash-mac
-   ```
+1. Copy [en.babysmash.json](babysmash/Resources/Languages/en.babysmash.json) and name your copy something like `pictures.babysmash.json`.
+2. Give it a unique `id`, a picker `name`, and the BCP 47 `voice` tag for pronunciation. Edit `letters`, `digits`, and `pronunciations`. Each array item is a complete display string. For example, `"Ж"`, `"DŽ"`, and `"👨‍👩‍👧‍👦"` each occupy one entry.
+3. For a picture keyboard, set `"keyMap": {"f": "👨‍👩‍👧‍👦", "s": "☀️"}` and add `"👨‍👩‍👧‍👦": "family"` and `"☀️": "sun"` to `pronunciations`. Include the pictures in `letters` for alphabet exploration and automatic play. Exact mappings take precedence over lowercase mappings.
+4. Translate the nine shape names and the palette. The `form` of each shape selects an adjective from `colors`. Change `shapePhrase` to order `{color}` and `{shape}`. The [Croatian pack](babysmash/Resources/Languages/hr.babysmash.json) produces *crveni krug*, *crvena zvijezda* and *crveno srce*. Optional `words` are spoken when typed in sequence.
+5. In **Settings → Language → Open language packs folder**, put the file in the folder that opens. Quit and reopen BabySmash, then choose its name. The folder is `~/Library/Application Support/BabySmash/Languages/`. A user pack with an existing ID overrides that pack. Remove the file and relaunch to revert.
 
-2. Open the project in Xcode:
-   ```bash
-   open babysmash.xcodeproj
-   ```
+To bundle a new play pack with the source, put it next to the English and Croatian JSON files and rebuild. The app discovers the packs automatically. To also translate parent controls, add the locale to the Xcode string catalog at [Localizable.xcstrings](babysmash/Localizable.xcstrings).
 
-3. Build and run (⌘R)
+## Build and test
 
-## Usage
+The app targets macOS 14 or newer. Use Xcode 26.2 or newer for the project and app icon. Open `babysmash.xcodeproj` and run the `babysmash` scheme, or build and test from Terminal.
 
-- **Type any key** to display letters, numbers, or shapes
-- **Click anywhere** to create shapes at that location
-- **Drag the mouse** to draw colorful trails
-- **Option + S** to open Settings
-
-### Settings
-
-| Setting | Description |
-|---------|-------------|
-| Sound Mode | Choose between Laughter, Speech, or Off |
-| Fade After | How long shapes stay on screen (seconds) |
-| Show Faces | Display cute faces on shapes |
-| Mouse Drawing | Enable/disable mouse trail drawing |
-| Force Uppercase | Display all letters in uppercase |
-| Max Figures | Maximum number of shapes on screen |
-| **Accessibility** | Comprehensive accessibility options (see below) |
-
-## Accessibility Features
-
-BabySmash includes comprehensive accessibility support to make the app inclusive for children with various special needs:
-
-### Visual Accessibility
-
-- **High Contrast Mode** - Bold outlines and simplified fills for better visibility
-- **Large Elements Mode** - Configurable minimum shape size (300px+) for easier viewing
-- **Color Blindness Support** - Specialized color palettes for:
-  - Deuteranopia (green-blind)
-  - Protanopia (red-blind)
-  - Tritanopia (blue-blind)
-  - Monochromacy (total color blindness)
-- **Pattern Overlays** - Stripes, dots, crosshatch patterns help distinguish shapes beyond color alone
-
-### Motion Accessibility
-
-- **Reduce Motion** - Respects system preference, disables or reduces animations
-- **Animation Speed Control** - Slow, normal, fast, or none
-- **Disable Rotation** - Turn off spinning effects independently
-
-### Audio Accessibility
-
-- **Visual Sound Indicators** - Flashing border when sounds play
-- **Captions** - Text display for sounds and speech
-- **Volume Boost** - Enhanced audio output for better audibility
-
-### Motor Accessibility
-
-- **Auto-Play Mode** - Shapes appear automatically at configurable intervals (no keyboard needed)
-- **Switch Control Mode** - Scanning interface for single-switch input devices
-- **Reduced Physical Interaction** - Minimal input requirements
-
-### Cognitive Accessibility
-
-- **Simplified Mode** - Limits simultaneous shapes for reduced complexity (configurable 1-20 shapes)
-- **Predictable Mode** - Shapes appear in consistent positions rather than randomly
-- **Focus Mode** - Filter content to:
-  - Letters only
-  - Numbers only
-  - Shapes only
-  - All (default)
-
-### Photosensitivity Protection
-
-- **Safe Mode** - Disables all flashing effects and rapid transitions
-- **No Strobing** - Gentle, smooth animations only
-
-### System Integration
-
-- Automatically detects and responds to macOS accessibility settings:
-  - VoiceOver support
-  - System Reduce Motion preference
-  - System Increase Contrast preference
-
-To access accessibility settings, open Settings (Option + S) and select "Accessibility Settings..."
-
-## Architecture
-
-The app follows the MVVM pattern with SwiftUI:
-
-```
-KeyboardMonitor (NSEvent) → GameViewModel → Figure model → FigureView
-MouseDrawingManager → DrawingTrail model → MainGameView (renders trails)
+```sh
+xcodebuild -scheme babysmash -configuration Release -destination 'generic/platform=macOS' -derivedDataPath .build build
+open .build/Build/Products/Release/BabySmash.app
+xcodebuild -scheme babysmash -destination 'platform=macOS' -derivedDataPath .build test
 ```
 
-### Key Components
-
-| Component | Purpose |
-|-----------|---------|
-| `GameViewModel` | Central state management, input handling, figure lifecycle |
-| `Figure` | Shape/letter data model with animation style |
-| `FigureView` | Renders figures with animations |
-| `KeyboardMonitor` | Low-level keyboard capture using NSEvent |
-| `MouseDrawingManager` | Handles mouse drawing trails |
-| `SoundManager` | Audio playback for laughter and effects |
-| `SpeechService` | Text-to-speech for letters and words |
-| `WordFinder` | Detects typed words from dictionary |
-| `AccessibilitySettingsManager` | Manages accessibility features and system integration |
-| `AutoPlayManager` | Automatic shape generation for motor accessibility |
-| `SwitchControlManager` | Switch control scanning for single-switch devices |
-
-## Credits
-
-- Original BabySmash by [Scott Hanselman](https://github.com/shanselman/babysmash)
-- macOS port by [James Montemagno](https://github.com/jamesmontemagno)
-
-## License
-
-This project is open source. See the original [BabySmash repository](https://github.com/shanselman/babysmash) for license details.
-
-## Contributing
-
-Contributions are welcome! Please feel free to submit a Pull Request.
+The local build is ad-hoc signed. It has its own bundle identifier and preferences. The [original BabySmash license](babysmash/Resources/BabySmash-Original-License.txt) is included in the app.

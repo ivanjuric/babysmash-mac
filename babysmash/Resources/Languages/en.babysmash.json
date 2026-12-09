@@ -1,0 +1,163 @@
+{
+  "id": "en",
+  "name": "English",
+  "voice": "en-US",
+  "letters": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F",
+    "G",
+    "H",
+    "I",
+    "J",
+    "K",
+    "L",
+    "M",
+    "N",
+    "O",
+    "P",
+    "Q",
+    "R",
+    "S",
+    "T",
+    "U",
+    "V",
+    "W",
+    "X",
+    "Y",
+    "Z"
+  ],
+  "digits": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9"
+  ],
+  "pronunciations": {
+    "A": "ay",
+    "B": "bee",
+    "C": "see",
+    "D": "dee",
+    "E": "ee",
+    "F": "ef",
+    "G": "gee",
+    "H": "aitch",
+    "I": "eye",
+    "J": "jay",
+    "K": "kay",
+    "L": "el",
+    "M": "em",
+    "N": "en",
+    "O": "oh",
+    "P": "pee",
+    "Q": "cue",
+    "R": "are",
+    "S": "ess",
+    "T": "tee",
+    "U": "you",
+    "V": "vee",
+    "W": "double-u",
+    "X": "ex",
+    "Y": "why",
+    "Z": "zee",
+    "0": "zero",
+    "1": "one",
+    "2": "two",
+    "3": "three",
+    "4": "four",
+    "5": "five",
+    "6": "six",
+    "7": "seven",
+    "8": "eight",
+    "9": "nine"
+  },
+  "shapePhrase": "{color} {shape}",
+  "shapes": {
+    "circle": {
+      "name": "circle",
+      "form": "base"
+    },
+    "oval": {
+      "name": "oval",
+      "form": "base"
+    },
+    "rectangle": {
+      "name": "rectangle",
+      "form": "base"
+    },
+    "square": {
+      "name": "square",
+      "form": "base"
+    },
+    "triangle": {
+      "name": "triangle",
+      "form": "base"
+    },
+    "hexagon": {
+      "name": "hexagon",
+      "form": "base"
+    },
+    "trapezoid": {
+      "name": "trapezoid",
+      "form": "base"
+    },
+    "star": {
+      "name": "star",
+      "form": "base"
+    },
+    "heart": {
+      "name": "heart",
+      "form": "base"
+    }
+  },
+  "colors": {
+    "red": {
+      "base": "red"
+    },
+    "blue": {
+      "base": "blue"
+    },
+    "yellow": {
+      "base": "yellow"
+    },
+    "green": {
+      "base": "green"
+    },
+    "purple": {
+      "base": "purple"
+    },
+    "pink": {
+      "base": "pink"
+    },
+    "orange": {
+      "base": "orange"
+    },
+    "cyan": {
+      "base": "cyan"
+    },
+    "mint": {
+      "base": "mint"
+    },
+    "black": {
+      "base": "black"
+    },
+    "white": {
+      "base": "white"
+    },
+    "brown": {
+      "base": "brown"
+    },
+    "gray": {
+      "base": "gray"
+    }
+  }
+}

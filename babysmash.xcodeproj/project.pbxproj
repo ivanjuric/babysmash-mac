@@ -5,21 +5,33 @@
 	};
 	objectVersion = 77;
 	objects = {
+/* Begin PBXTargetDependency section */
+		BABA0000000000000000000A = {isa = PBXTargetDependency; target = B368EA122F0B29CF00CB6F96; targetProxy = BABA00000000000000000009; };
+/* End PBXTargetDependency section */
 
-/* Begin PBXBuildFile section */
-		B3A877F12F0D67A500A641C0 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = B3A877F02F0D67A500A641C0 /* Sparkle */; };
-/* End PBXBuildFile section */
+/* Begin PBXContainerItemProxy section */
+		BABA00000000000000000009 = {isa = PBXContainerItemProxy; containerPortal = B368EA0B2F0B29CF00CB6F96; proxyType = 1; remoteGlobalIDString = B368EA122F0B29CF00CB6F96; remoteInfo = babysmash; };
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		BABA0000000000000000000B = {isa = PBXFileSystemSynchronizedBuildFileExceptionSet; membershipExceptions = (Info.plist,); target = B368EA122F0B29CF00CB6F96; };
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
+
 
 /* Begin PBXFileReference section */
-		B368EA132F0B29CF00CB6F96 /* babysmash.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = babysmash.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		B368EA132F0B29CF00CB6F96 /* babysmash.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = BabySmash.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		BABA00000000000000000003 = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; path = BabySmashTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		B368EA152F0B29CF00CB6F96 /* babysmash */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (BABA0000000000000000000B,);
 			path = babysmash;
 			sourceTree = "<group>";
 		};
+		BABA00000000000000000002 /* Tests */ = {isa = PBXFileSystemSynchronizedRootGroup; path = Tests; sourceTree = "<group>"; };
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -27,16 +39,17 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				B3A877F12F0D67A500A641C0 /* Sparkle in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		BABA00000000000000000005 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
 		B368EA0A2F0B29CF00CB6F96 = {
 			isa = PBXGroup;
 			children = (
+				BABA00000000000000000002 /* Tests */,
 				B368EA152F0B29CF00CB6F96 /* babysmash */,
 				B368EA142F0B29CF00CB6F96 /* Products */,
 			);
@@ -45,6 +58,7 @@
 		B368EA142F0B29CF00CB6F96 /* Products */ = {
 			isa = PBXGroup;
 			children = (
+				BABA00000000000000000003 /* BabySmashTests.xctest */,
 				B368EA132F0B29CF00CB6F96 /* babysmash.app */,
 			);
 			name = Products;
@@ -70,12 +84,23 @@
 			);
 			name = babysmash;
 			packageProductDependencies = (
-				B3A877F02F0D67A500A641C0 /* Sparkle */,
 			);
 			productName = babysmash;
 			productReference = B368EA132F0B29CF00CB6F96 /* babysmash.app */;
 			productType = "com.apple.product-type.application";
 		};
+		BABA00000000000000000001 /* BabySmashTests */ = {
+            isa = PBXNativeTarget;
+            buildConfigurationList = BABA00000000000000000006;
+            buildPhases = (BABA00000000000000000004, BABA00000000000000000005,);
+            buildRules = ();
+            dependencies = (BABA0000000000000000000A,);
+            fileSystemSynchronizedGroups = (BABA00000000000000000002,);
+            name = BabySmashTests;
+            productName = BabySmashTests;
+            productReference = BABA00000000000000000003;
+            productType = "com.apple.product-type.bundle.unit-test";
+        };
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -96,18 +121,19 @@
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				en,
+				hr,
 				Base,
 			);
 			mainGroup = B368EA0A2F0B29CF00CB6F96;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
-				B3A877EF2F0D67A500A641C0 /* XCRemoteSwiftPackageReference "Sparkle" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = B368EA142F0B29CF00CB6F96 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
+				BABA00000000000000000001,
 				B368EA122F0B29CF00CB6F96 /* babysmash */,
 			);
 		};
@@ -131,6 +157,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		BABA00000000000000000004 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXSourcesBuildPhase section */
 
 /* Begin XCBuildConfiguration section */
@@ -259,7 +286,8 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = NO;
 				CODE_SIGN_ENTITLEMENTS = babysmash/babysmash.entitlements;
-				CODE_SIGN_STYLE = Automatic;
+				CODE_SIGN_STYLE = Manual;
+				CODE_SIGN_IDENTITY = "-";
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_APP_SANDBOX = NO;
@@ -267,16 +295,17 @@
 				ENABLE_USER_SELECTED_FILES = readonly;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = babysmash/Info.plist;
-				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.music";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.kids-games";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
 				MARKETING_VERSION = 0.0.1;
-				PRODUCT_BUNDLE_IDENTIFIER = com.refractored.babysmash;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				REGISTER_APP_GROUPS = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = local.babysmash.family;
+				PRODUCT_NAME = BabySmash;
+				EXCLUDED_SOURCE_FILE_NAMES = "Words_*.txt";
+				REGISTER_APP_GROUPS = NO;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
@@ -293,28 +322,29 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = NO;
 				CODE_SIGN_ENTITLEMENTS = babysmash/babysmash.entitlements;
-				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "-";
 				CODE_SIGN_STYLE = Manual;
+				CODE_SIGN_IDENTITY = "-";
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = "";
-				"DEVELOPMENT_TEAM[sdk=macosx*]" = 8P95D2238B;
 				ENABLE_APP_SANDBOX = NO;
 				ENABLE_PREVIEWS = YES;
 				ENABLE_USER_SELECTED_FILES = readonly;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = babysmash/Info.plist;
-				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.music";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.kids-games";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
 				MARKETING_VERSION = 0.0.1;
-				PRODUCT_BUNDLE_IDENTIFIER = com.refractored.babysmash;
-				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_BUNDLE_IDENTIFIER = local.babysmash.family;
+				PRODUCT_NAME = BabySmash;
+				EXCLUDED_SOURCE_FILE_NAMES = "Words_*.txt";
 				PROVISIONING_PROFILE_SPECIFIER = "";
-				REGISTER_APP_GROUPS = YES;
+				REGISTER_APP_GROUPS = NO;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
@@ -324,6 +354,32 @@
 			};
 			name = Release;
 		};
+		BABA00000000000000000007 /* Debug */ = {
+            isa = XCBuildConfiguration;
+            buildSettings = {
+                BUNDLE_LOADER = "$(TEST_HOST)";
+                CODE_SIGN_IDENTITY = "-";
+                GENERATE_INFOPLIST_FILE = YES;
+                PRODUCT_BUNDLE_IDENTIFIER = local.babysmash.family.tests;
+                PRODUCT_NAME = "$(TARGET_NAME)";
+                SWIFT_VERSION = 5.0;
+                TEST_HOST = "$(BUILT_PRODUCTS_DIR)/BabySmash.app/Contents/MacOS/BabySmash";
+            };
+            name = Debug;
+        };
+		BABA00000000000000000008 /* Release */ = {
+            isa = XCBuildConfiguration;
+            buildSettings = {
+                BUNDLE_LOADER = "$(TEST_HOST)";
+                CODE_SIGN_IDENTITY = "-";
+                GENERATE_INFOPLIST_FILE = YES;
+                PRODUCT_BUNDLE_IDENTIFIER = local.babysmash.family.tests;
+                PRODUCT_NAME = "$(TARGET_NAME)";
+                SWIFT_VERSION = 5.0;
+                TEST_HOST = "$(BUILT_PRODUCTS_DIR)/BabySmash.app/Contents/MacOS/BabySmash";
+            };
+            name = Release;
+        };
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -345,26 +401,10 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		BABA00000000000000000006 = {isa = XCConfigurationList; buildConfigurations = (BABA00000000000000000007, BABA00000000000000000008,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
 /* End XCConfigurationList section */
 
-/* Begin XCRemoteSwiftPackageReference section */
-		B3A877EF2F0D67A500A641C0 /* XCRemoteSwiftPackageReference "Sparkle" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/sparkle-project/Sparkle";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 2.8.1;
-			};
-		};
-/* End XCRemoteSwiftPackageReference section */
 
-/* Begin XCSwiftPackageProductDependency section */
-		B3A877F02F0D67A500A641C0 /* Sparkle */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = B3A877EF2F0D67A500A641C0 /* XCRemoteSwiftPackageReference "Sparkle" */;
-			productName = Sparkle;
-		};
-/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = B368EA0B2F0B29CF00CB6F96 /* Project object */;
 }

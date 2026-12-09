@@ -84,7 +84,7 @@ struct ThemePickerView: View {
                     onThemeSelected(selectedTheme)
                 }) {
                     HStack(spacing: 12) {
-                        Text(L10n.ThemePicker.startWith(selectedTheme.name))
+                        Text(L10n.ThemePicker.startWith(selectedTheme.localizedName))
                             .font(.system(size: 20, weight: .semibold, design: .rounded))
                         Image(systemName: "arrow.right.circle.fill")
                             .font(.system(size: 22))
@@ -159,7 +159,7 @@ struct ThemePreviewCard: View {
             )
             
             // Theme name
-            Text(theme.name)
+            Text(verbatim: theme.localizedName)
                 .font(.system(size: 16, weight: .semibold, design: .rounded))
                 .foregroundStyle(isSelected ? .white : .white.opacity(0.7))
         }

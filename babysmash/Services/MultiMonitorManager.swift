@@ -78,8 +78,11 @@ class MultiMonitorManager: ObservableObject {
     
     /// Called when screen parameters change (connect/disconnect/arrangement).
     @objc private func screensDidChange() {
+        let previous = screens.map { $0.frame }
         updateScreenConfiguration()
-        
+        // Hiding the Dock or menu bar changes visibleFrame during normal play.
+        guard screens.map({ $0.frame }) != previous else { return }
+
         // Post notification for other components to react
         NotificationCenter.default.post(name: .screenConfigurationChanged, object: nil)
     }

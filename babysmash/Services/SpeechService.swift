@@ -1,74 +1,51 @@
-//
-//  SpeechService.swift
-//  babysmash
-//
-//  Created by James Montemagno on 1/4/26.
-//
-
 import AVFoundation
 import SwiftUI
 
-class SpeechService {
+final class SpeechService {
     static let shared = SpeechService()
-    
     private let synthesizer = AVSpeechSynthesizer()
-    private let localizedService = LocalizedSpeechService.shared
-    
-    private init() {}
-    
-    func speak(_ text: String, rate: Float = 0.4) {
-        // Stop any current speech
-        if synthesizer.isSpeaking {
-            synthesizer.stopSpeaking(at: .immediate)
+    private var lastLanguage: String?
+
+    private var nextLanguage: LanguagePack {
+        let primary = Languages.current
+        let defaults = UserDefaults.standard
+        if defaults.bool(forKey: "alternateSpeechLanguages"), lastLanguage == primary.id,
+           let id = defaults.string(forKey: "secondaryLanguage"),
+           let secondary = Languages.all.first(where: { $0.id == id && id != primary.id })
+                ?? Languages.all.first(where: { $0.id != primary.id }) {
+            return secondary
         }
-        
+        return primary
+    }
+
+    static func voice(for pack: LanguagePack) -> AVSpeechSynthesisVoice? {
+        AVSpeechSynthesisVoice(language: pack.voice)
+    }
+
+    private func speak(_ text: String, in pack: LanguagePack) {
+        lastLanguage = pack.id
+        synthesizer.stopSpeaking(at: .immediate)
+        guard let voice = Self.voice(for: pack) else { return }
         let utterance = AVSpeechUtterance(string: text)
-        utterance.rate = rate
-        utterance.pitchMultiplier = 1.2 // Slightly higher pitch for friendliness
-        utterance.volume = 1.0
-        
-        // Use voice for current language setting
-        let languageCode = localizedService.primaryLanguage
-        if let voice = voiceForLanguage(languageCode) {
-            utterance.voice = voice
-        } else if let voice = AVSpeechSynthesisVoice(language: "en-US") {
-            utterance.voice = voice
-        }
-        
+        utterance.voice = voice
+        utterance.rate = 0.4
+        utterance.pitchMultiplier = 1.1
         synthesizer.speak(utterance)
     }
-    
-    private func voiceForLanguage(_ languageCode: String) -> AVSpeechSynthesisVoice? {
-        let voices = AVSpeechSynthesisVoice.speechVoices()
-        
-        // Prefer enhanced/premium voices
-        if let enhanced = voices.first(where: {
-            $0.language.hasPrefix(languageCode) && $0.quality == .enhanced
-        }) {
-            return enhanced
-        }
-        
-        // Fall back to any voice for the language
-        return voices.first { $0.language.hasPrefix(languageCode) }
+
+    func speakGlyph(_ glyph: String) {
+        let pack = nextLanguage
+        speak(pack.pronunciation(glyph), in: pack)
     }
-    
-    func speakLetter(_ letter: Character) {
-        // Delegate to localized service for multi-language support
-        localizedService.speakLetter(letter)
+
+    func speakShape(_ shape: ShapeType, color: Color) -> String {
+        let pack = nextLanguage
+        let phrase = pack.phrase(shape: shape.rawValue, color: color.speechColorKey)
+        speak(phrase, in: pack)
+        return phrase
     }
-    
-    func speakShapeWithColor(shape: ShapeType, color: Color) {
-        // Delegate to localized service for multi-language support
-        localizedService.speakShape(shape, color: color)
-    }
-    
+
     func speakWord(_ word: String) {
-        // Delegate to localized service for multi-language support
-        localizedService.speakWord(word)
-    }
-    
-    func stop() {
-        synthesizer.stopSpeaking(at: .immediate)
-        localizedService.stop()
+        speak(word, in: Languages.current)
     }
 }

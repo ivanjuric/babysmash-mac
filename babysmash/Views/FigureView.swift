@@ -46,10 +46,12 @@ struct FigureView: View {
     }
     
     @ViewBuilder
-    private func letterView(_ character: Character) -> some View {
+    private func letterView(_ character: String) -> some View {
         let useGradient = theme.shapeStyle == .gradient && !accessibilityManager.settings.highContrastMode
         
-        Text(String(character))
+        Text(verbatim: character)
+            .lineLimit(1)
+            .minimumScaleFactor(0.25)
             .font(.custom(figure.fontFamily, size: figure.size * 0.8).weight(.heavy))
             .foregroundStyle(useGradient ? AnyShapeStyle(figure.color.gradient) : AnyShapeStyle(figure.color))
             .shadow(
@@ -60,7 +62,9 @@ struct FigureView: View {
             )
             .overlay {
                 if theme.glowEnabled && useExpensiveEffects && !accessibilityManager.settings.photosensitivitySafeMode {
-                    Text(String(character))
+                    Text(verbatim: character)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.25)
                         .font(.custom(figure.fontFamily, size: figure.size * 0.8).weight(.heavy))
                         .foregroundStyle(figure.color)
                         .blur(radius: theme.glowRadius / 2)

@@ -146,7 +146,7 @@ struct SwitchActionButton: View {
             Image(systemName: action.iconName)
                 .font(.system(size: 32, weight: .semibold))
             
-            Text(action.rawValue)
+            Text(LocalizedStringKey(action.rawValue))
                 .font(.system(size: 14, weight: .medium, design: .rounded))
         }
         .foregroundColor(isHighlighted ? .black : .white)

@@ -128,6 +128,10 @@ struct BabySmashTheme: Codable, Identifiable, Equatable, Hashable {
     }
     
     /// Returns a random color from the theme palette
+    var localizedName: String {
+        isBuiltIn ? NSLocalizedString(name, comment: "Built-in theme") : name
+    }
+
     func randomColor() -> Color {
         guard !palette.isEmpty else { return .white }
         return palette.randomElement()!.color

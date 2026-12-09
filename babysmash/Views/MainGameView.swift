@@ -24,7 +24,6 @@ struct MainGameView: View {
     @State private var showSystemBlockingInfo = false
     @AppStorage("cursorType") private var cursorType: GameViewModel.CursorType = .hand
     @AppStorage("clicklessMouseDraw") private var clicklessMouseDraw: Bool = false
-    @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding: Bool = false
     @AppStorage("blockSystemKeys") private var blockSystemKeys: Bool = false
     
     @ObservedObject private var themeManager = ThemeManager.shared
@@ -54,7 +53,6 @@ struct MainGameView: View {
             if isMainWindow && showSystemBlockingInfo {
                 SystemBlockingInfoView(onComplete: {
                     showSystemBlockingInfo = false
-                    hasCompletedOnboarding = true
                 })
                 .zIndex(101)
             }
@@ -89,12 +87,9 @@ struct MainGameView: View {
             if isMainWindow && showIntro {
                 IntroView(onDismiss: {
                     showIntro = false
-                    // Show theme picker if this is first launch
-                    if !hasCompletedOnboarding {
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-                            showThemePicker = true
-                        }
-                    }
+                }, onSetup: {
+                    showIntro = false
+                    showThemePicker = true
                 })
                 .zIndex(104)
             }

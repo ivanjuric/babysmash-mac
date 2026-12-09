@@ -10,7 +10,7 @@ import SwiftUI
 struct Figure: Identifiable {
     let id = UUID()
     let shapeType: ShapeType?          // nil if displaying letter/number
-    let character: Character?           // Letter or number to display
+    let character: String?           // Letter or number to display
     let color: Color
     let position: CGPoint
     let size: CGFloat                   // Base size (150-300 range)
@@ -43,7 +43,7 @@ struct Figure: Identifiable {
     
     init(
         shapeType: ShapeType?,
-        character: Character?,
+        character: String?,
         color: Color,
         position: CGPoint,
         size: CGFloat,

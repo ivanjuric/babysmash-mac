@@ -67,3 +67,6 @@ fastlane/test_output
 
 # Mac
 .DS_Store
+
+# Local packaged app
+dist/

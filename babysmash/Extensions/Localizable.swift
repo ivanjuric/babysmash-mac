@@ -82,7 +82,7 @@ enum L10n {
         )
         static let clickToStart = LocalizedStringResource(
             "intro.clickToStart",
-            defaultValue: "Click anywhere to start!"
+            defaultValue: "Start playing"
         )
     }
     
@@ -139,7 +139,7 @@ enum L10n {
             )
             static let speechLanguage = LocalizedStringResource(
                 "settings.language.speechLanguage",
-                defaultValue: "Speech Language"
+                defaultValue: "Play language"
             )
             static let bilingualMode = LocalizedStringResource(
                 "settings.language.bilingualMode",
@@ -159,7 +159,7 @@ enum L10n {
             )
             static let changesDescription = LocalizedStringResource(
                 "settings.language.changesDescription",
-                defaultValue: "Changes how letters, numbers, and shapes are pronounced."
+                defaultValue: "The play language sets the alphabet and the names of letters, numbers and shapes."
             )
         }
         
@@ -349,7 +349,7 @@ enum L10n {
             )
             static let resetFooter = LocalizedStringResource(
                 "settings.reset.resetFooter",
-                defaultValue: "Resets all settings to default values and restarts onboarding on next launch."
+                defaultValue: "Restores the original settings."
             )
         }
         
@@ -376,7 +376,7 @@ enum L10n {
             )
             static let resetConfirmMessage = LocalizedStringResource(
                 "settings.alerts.resetConfirm.message",
-                defaultValue: "This will reset all settings to their default values and restart the onboarding experience on next launch. The app will quit after resetting."
+                defaultValue: "BabySmash will restore the original settings and quit."
             )
         }
     }

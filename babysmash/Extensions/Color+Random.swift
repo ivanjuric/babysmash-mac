@@ -112,3 +112,23 @@ extension Color {
         paletteFor(mode).randomElement() ?? .white
     }
 }
+
+// Themes store RGB values, so comparing a theme color directly to Color.red
+// loses its name. Match in the same color space for built-in and custom themes.
+extension Color {
+    private static let speechSwatches: [(String, CodableColor)] = [
+        ("red", .red), ("blue", .blue), ("yellow", .yellow), ("green", .green),
+        ("purple", .purple), ("pink", .pink), ("orange", .orange), ("cyan", .cyan),
+        ("mint", .mint), ("black", .black), ("white", .white),
+        ("brown", CodableColor(.brown)), ("gray", CodableColor(.gray))
+    ]
+
+    var speechColorKey: String {
+        let rgb = CodableColor(self)
+        func distance(_ swatch: CodableColor) -> Double {
+            let dr = rgb.red - swatch.red, dg = rgb.green - swatch.green, db = rgb.blue - swatch.blue
+            return dr * dr + dg * dg + db * db
+        }
+        return Self.speechSwatches.min { distance($0.1) < distance($1.1) }!.0
+    }
+}

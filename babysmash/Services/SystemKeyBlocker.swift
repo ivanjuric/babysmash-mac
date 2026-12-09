@@ -186,7 +186,7 @@ class SystemKeyBlocker: ObservableObject {
             runLoopSource = source
             
             if let source = runLoopSource {
-                CFRunLoopAddSource(CFRunLoopGetCurrent(), source, .commonModes)
+                CFRunLoopAddSource(CFRunLoopGetMain(), source, .commonModes)
                 CGEvent.tapEnable(tap: tap, enable: true)
                 isBlocking = true
                 print("SystemKeyBlocker: Started blocking system keys")
@@ -335,7 +335,7 @@ class SystemKeyBlocker: ObservableObject {
                 CGEvent.tapEnable(tap: tap, enable: false)
             }
             if let source = runLoopSource {
-                CFRunLoopRemoveSource(CFRunLoopGetCurrent(), source, .commonModes)
+                CFRunLoopRemoveSource(CFRunLoopGetMain(), source, .commonModes)
             }
             eventTap = nil
             runLoopSource = nil
@@ -363,7 +363,7 @@ class SystemKeyBlocker: ObservableObject {
                     }
                 }
             }
-            return Unmanaged.passRetained(event)
+            return Unmanaged.passUnretained(event)
         }
         
         // Handle system-defined events (media keys, brightness, etc.)
@@ -373,20 +373,20 @@ class SystemKeyBlocker: ObservableObject {
         
         // Only process key down and key up events
         guard type == .keyDown || type == .keyUp else {
-            return Unmanaged.passRetained(event)
+            return Unmanaged.passUnretained(event)
         }
         
         let keyCode = event.getIntegerValueField(.keyboardEventKeycode)
         let flags = event.flags
         
         // ALLOW: Exit shortcut with Opt+Cmd+Q
-        if flags.contains([.maskAlternate, .maskCommand]) && keyCode == qKeyCode {
-            return Unmanaged.passRetained(event)
+        if flags.contains([.maskAlternate, .maskCommand]) && (keyCode == qKeyCode || keyCode == 53) {
+            return Unmanaged.passUnretained(event)
         }
         
         // ALLOW: Settings shortcut with Opt+S (no Cmd)
         if flags.contains(.maskAlternate) && !flags.contains(.maskCommand) && keyCode == sKeyCode {
-            return Unmanaged.passRetained(event)
+            return Unmanaged.passUnretained(event)
         }
         
         // BLOCK: Cmd+key combinations
@@ -425,14 +425,14 @@ class SystemKeyBlocker: ObservableObject {
         }
         
         // Allow all other events (regular typing)
-        return Unmanaged.passRetained(event)
+        return Unmanaged.passUnretained(event)
     }
     
     /// Handle system-defined events like media keys
     private static func handleSystemDefinedEvent(_ event: CGEvent) -> Unmanaged<CGEvent>? {
         // Get the NSEvent to check subtype
         guard let nsEvent = NSEvent(cgEvent: event) else {
-            return Unmanaged.passRetained(event)
+            return Unmanaged.passUnretained(event)
         }
         
         // Subtype 8 is for media keys (play, pause, volume, brightness, etc.)
@@ -470,7 +470,7 @@ class SystemKeyBlocker: ObservableObject {
             }
         }
         
-        return Unmanaged.passRetained(event)
+        return Unmanaged.passUnretained(event)
     }
     
     deinit {

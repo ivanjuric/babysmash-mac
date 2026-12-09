@@ -170,7 +170,7 @@ struct ThemeEditorView: View {
                                 .font(.subheadline)
                                 .foregroundStyle(.tertiary)
                         } else {
-                            Text(theme.name)
+                            Text(verbatim: theme.localizedName)
                                 .font(.subheadline)
                                 .foregroundStyle(.tertiary)
                         }

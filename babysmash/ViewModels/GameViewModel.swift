@@ -15,12 +15,13 @@ class GameViewModel: ObservableObject {
     @Published var drawingTrails: [DrawingTrail] = []
     
     // MARK: - Settings
-    @AppStorage("soundMode") var soundMode: SoundMode = .laughter
+    @AppStorage("soundMode") var soundMode: SoundMode = .speech
     @AppStorage("fadeEnabled") var fadeEnabled: Bool = true
     @AppStorage("fadeAfter") var fadeAfter: Double = 5.0
     @AppStorage("showFaces") var showFaces: Bool = true
     @AppStorage("mouseDrawEnabled") var mouseDrawEnabled: Bool = true
     @AppStorage("clicklessMouseDraw") var clicklessMouseDraw: Bool = false
+    @AppStorage("exploreAlphabet") var exploreAlphabet = false
     @AppStorage("forceUppercase") var forceUppercase: Bool = true
     @AppStorage("maxFigures") var maxFigures: Int = 50
     @AppStorage("cursorType") var cursorType: CursorType = .hand
@@ -261,8 +262,9 @@ class GameViewModel: ObservableObject {
     }
     
     func playStartupSound() {
+        guard soundMode == .laughter else { return }
         SoundManager.shared.play(.startup)
-        accessibilityManager.triggerSoundIndicator(caption: "🎵 Welcome!")
+        accessibilityManager.triggerSoundIndicator(caption: String(localized: "🎵 Welcome!"))
     }
     
     /// Handles tap events with screen index for multi-monitor support.
@@ -292,12 +294,13 @@ class GameViewModel: ObservableObject {
     }
     
     func handleScrollWheel(deltaY: CGFloat) {
+        guard soundMode != .off else { return }
         if deltaY > 0 {
             SoundManager.shared.play(.rising)
-            accessibilityManager.triggerSoundIndicator(caption: "🔊 Rising")
+            accessibilityManager.triggerSoundIndicator(caption: String(localized: "🔊 Rising"))
         } else if deltaY < 0 {
             SoundManager.shared.play(.falling)
-            accessibilityManager.triggerSoundIndicator(caption: "🔊 Falling")
+            accessibilityManager.triggerSoundIndicator(caption: String(localized: "🔊 Falling"))
         }
     }
     
@@ -313,118 +316,65 @@ class GameViewModel: ObservableObject {
         let targetScreenSize = getScreenSize(forScreen: targetScreenIndex)
         let position = getPosition(in: targetScreenSize)
         
-        // Generate a random element based on focus mode
-        let focusMode = accessibilityManager.settings.focusMode
-        switch focusMode {
-        case .all:
-            // Random choice between shape, letter, number
-            let choice = Int.random(in: 0..<3)
-            if choice == 0 {
-                addRandomShape(at: position, screenIndex: targetScreenIndex)
-            } else if choice == 1 {
-                let letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
-                if let letter = letters.randomElement() {
-                    addLetterFigure(letter, at: position, screenIndex: targetScreenIndex)
-                    playSound(for: letter)
-                }
-            } else {
-                let numbers = "0123456789"
-                if let number = numbers.randomElement() {
-                    addLetterFigure(number, at: position, screenIndex: targetScreenIndex)
-                    playSound(for: number)
-                }
-            }
-        case .lettersOnly:
-            let letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
-            if let letter = letters.randomElement() {
-                addLetterFigure(letter, at: position, screenIndex: targetScreenIndex)
-                playSound(for: letter)
-            }
-        case .numbersOnly:
-            let numbers = "0123456789"
-            if let number = numbers.randomElement() {
-                addLetterFigure(number, at: position, screenIndex: targetScreenIndex)
-                playSound(for: number)
-            }
-        case .shapesOnly:
-            addRandomShape(at: position, screenIndex: targetScreenIndex)
+        let mode = accessibilityManager.settings.focusMode
+        let kind = mode == .all ? [.lettersOnly, .numbersOnly, .shapesOnly].randomElement()! : mode
+        showRandom(kind, at: position, screenIndex: targetScreenIndex)
+    }
+
+    private func showRandom(_ mode: AccessibilitySettings.FocusMode, at position: CGPoint, screenIndex: Int) {
+        switch mode {
+        case .lettersOnly, .numbersOnly:
+            let pack = Languages.current
+            let glyphs = mode == .lettersOnly ? pack.letters : pack.digits
+            guard let glyph = glyphs.randomElement() else { return }
+            addLetterFigure(glyph, at: position, screenIndex: screenIndex)
+            playSound(for: glyph)
+        case .all, .shapesOnly:
+            addRandomShape(at: position, screenIndex: screenIndex)
         }
     }
-    
+
     private func handleSwitchAction(_ action: SwitchControlManager.SwitchAction) {
-        let targetScreenIndex = randomScreenIndex()
-        let targetScreenSize = getScreenSize(forScreen: targetScreenIndex)
-        let position = getPosition(in: targetScreenSize)
-        
+        let screen = randomScreenIndex()
+        let position = getPosition(in: getScreenSize(forScreen: screen))
         switch action {
-        case .showRandomShape:
-            addRandomShape(at: position, screenIndex: targetScreenIndex)
-        case .showRandomLetter:
-            let letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
-            if let letter = letters.randomElement() {
-                addLetterFigure(letter, at: position, screenIndex: targetScreenIndex)
-                playSound(for: letter)
-            }
-        case .showRandomNumber:
-            let numbers = "0123456789"
-            if let number = numbers.randomElement() {
-                addLetterFigure(number, at: position, screenIndex: targetScreenIndex)
-                playSound(for: number)
-            }
-        case .clearScreen:
-            clearScreen()
+        case .showRandomShape: showRandom(.shapesOnly, at: position, screenIndex: screen)
+        case .showRandomLetter: showRandom(.lettersOnly, at: position, screenIndex: screen)
+        case .showRandomNumber: showRandom(.numbersOnly, at: position, screenIndex: screen)
+        case .clearScreen: clearScreen()
         }
     }
-    
-    // MARK: - Private Methods
-    
-    private func handleKeyPress(_ keyEvent: KeyboardMonitor.KeyEvent) {
-        guard let character = keyEvent.displayCharacter else { return }
-        
-        // Check focus mode restrictions
-        let focusMode = accessibilityManager.settings.focusMode
-        if focusMode == .shapesOnly && (keyEvent.isLetter || keyEvent.isNumber) {
-            // In shapes-only mode, generate shapes for letter/number keys too
-            let targetScreenIndex = randomScreenIndex()
-            let targetScreenSize = getScreenSize(forScreen: targetScreenIndex)
-            let position = getPosition(in: targetScreenSize)
-            addRandomShape(at: position, screenIndex: targetScreenIndex)
-            playSound(for: character)
+
+    private func handleKeyPress(_ text: String) {
+        let pack = Languages.current
+        let input = pack.input(for: text, explore: exploreAlphabet, uppercase: forceUppercase)
+        let mode = accessibilityManager.settings.focusMode
+        let screen = randomScreenIndex()
+        let position = getPosition(in: getScreenSize(forScreen: screen))
+        if mode == .shapesOnly {
+            addRandomShape(at: position, screenIndex: screen)
             return
         }
-        
-        // Pick a random screen for keyboard-generated figures
-        let targetScreenIndex = randomScreenIndex()
-        let targetScreenSize = getScreenSize(forScreen: targetScreenIndex)
-        
-        // Generate position based on accessibility settings
-        let position = getPosition(in: targetScreenSize)
-        
-        if keyEvent.isLetter || keyEvent.isNumber {
-            // Check if we should skip based on focus mode
-            if focusMode == .lettersOnly && keyEvent.isNumber {
-                return
+        switch input {
+        case .letter(let glyph) where mode != .numbersOnly:
+            addLetterFigure(glyph, at: position, screenIndex: screen)
+            if !exploreAlphabet, let word = WordFinder.shared.addLetter(glyph, pack: pack), soundMode == .speech {
+                announceWord(word)
+            } else {
+                playSound(for: glyph)
             }
-            if focusMode == .numbersOnly && keyEvent.isLetter {
-                return
-            }
-            
-            let displayChar = forceUppercase ? Character(character.uppercased()) : character
-            addLetterFigure(displayChar, at: position, screenIndex: targetScreenIndex)
-            
-            // Check for word completion
-            if keyEvent.isLetter {
-                if let word = WordFinder.shared.addLetter(displayChar) {
-                    announceWord(word)
-                }
-            }
-        } else {
-            addRandomShape(at: position, screenIndex: targetScreenIndex)
+        case .digit(let glyph) where mode != .lettersOnly:
+            WordFinder.shared.reset()
+            addLetterFigure(glyph, at: position, screenIndex: screen)
+            playSound(for: glyph)
+        case .shape:
+            WordFinder.shared.reset()
+            showRandom(mode, at: position, screenIndex: screen)
+        default:
+            break
         }
-        
-        playSound(for: character)
     }
-    
+
     /// Gets position for a new figure, respecting accessibility settings
     private func getPosition(in size: CGSize) -> CGPoint {
         if accessibilityManager.settings.predictableMode {
@@ -433,7 +383,7 @@ class GameViewModel: ObservableObject {
         return randomPosition(in: size)
     }
     
-    private func addLetterFigure(_ character: Character, at position: CGPoint, screenIndex: Int = 0) {
+    private func addLetterFigure(_ character: String, at position: CGPoint, screenIndex: Int = 0) {
         let theme = themeManager.currentTheme
         let settings = accessibilityManager.settings
         
@@ -550,10 +500,11 @@ class GameViewModel: ObservableObject {
         
         // Speak the shape and color, and trigger accessibility indicators
         if soundMode == .speech {
-            SpeechService.shared.speakShapeWithColor(shape: shapeType, color: color)
-            accessibilityManager.triggerSoundIndicator(caption: "\(shapeType.displayName) - \(color.name)")
+            let phrase = SpeechService.shared.speakShape(shapeType, color: color)
+            accessibilityManager.triggerSoundIndicator(caption: phrase)
         } else if soundMode == .laughter {
-            accessibilityManager.triggerSoundIndicator(caption: "😄 Giggle!")
+            SoundManager.shared.playRandomLaughter()
+            accessibilityManager.triggerSoundIndicator(caption: String(localized: "😄 Giggle!"))
         }
     }
     
@@ -576,13 +527,13 @@ class GameViewModel: ObservableObject {
         performanceMonitor.recordFrame()
     }
     
-    private func playSound(for character: Character) {
+    private func playSound(for character: String) {
         switch soundMode {
         case .laughter:
             SoundManager.shared.playRandomLaughter()
-            accessibilityManager.triggerSoundIndicator(caption: "😄 Giggle!")
+            accessibilityManager.triggerSoundIndicator(caption: String(localized: "😄 Giggle!"))
         case .speech:
-            SpeechService.shared.speakLetter(character)
+            SpeechService.shared.speakGlyph(character)
             accessibilityManager.triggerSoundIndicator(caption: String(character).uppercased())
         case .off:
             break

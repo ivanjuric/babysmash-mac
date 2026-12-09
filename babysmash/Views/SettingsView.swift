@@ -10,7 +10,7 @@ import SwiftUI
 struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     
-    @AppStorage("soundMode") private var soundMode: GameViewModel.SoundMode = .laughter
+    @AppStorage("soundMode") private var soundMode: GameViewModel.SoundMode = .speech
     @AppStorage("fadeEnabled") private var fadeEnabled: Bool = true
     @AppStorage("fadeAfter") private var fadeAfter: Double = 10.0
     @AppStorage("showFaces") private var showFaces: Bool = true
@@ -22,13 +22,15 @@ struct SettingsView: View {
     @AppStorage("blockSystemKeys") private var blockSystemKeys: Bool = false
     @AppStorage("displayMode") private var displayMode: String = "all"
     @AppStorage("selectedDisplayIndex") private var selectedDisplayIndex: Int = 0
-    @AppStorage("hasCompletedOnboarding") private var hasCompletedOnboarding: Bool = false
     
     // Language settings
-    @AppStorage("speechLanguage") private var speechLanguage: String = "en"
+    @AppStorage("exploreAlphabet") private var exploreAlphabet = false
+    @AppStorage("speechLanguage") private var speechLanguage = Languages.preferredID
     @AppStorage("secondaryLanguage") private var secondaryLanguage: String = ""
     @AppStorage("alternateSpeechLanguages") private var alternateSpeechLanguages: Bool = false
     
+    @State private var packFolderError: String?
+
     // State for accessibility permission alert
     @State private var showAccessibilityAlert: Bool = false
     @State private var showResetConfirmation: Bool = false
@@ -46,8 +48,6 @@ struct SettingsView: View {
     // Performance monitor for performance settings
     @ObservedObject private var performanceMonitor = PerformanceMonitor.shared
     
-    // Sparkle controller for updates
-    @ObservedObject private var sparkleController = SparkleController.shared
     
     /// App version from bundle
     private var appVersion: String {
@@ -207,24 +207,6 @@ struct SettingsView: View {
                             .foregroundStyle(.secondary)
                     }
                     
-                    // Check for Updates
-                    if sparkleController.canCheckForUpdates {
-                        Button {
-                            // Use async Task to prevent blocking the UI thread
-                            Task { @MainActor in
-                                // Brief delay to let button animation complete
-                                try? await Task.sleep(nanoseconds: 100_000_000) // 0.1 seconds
-                                sparkleController.checkForUpdates()
-                            }
-                        } label: {
-                            Text(L10n.Settings.About.checkForUpdates)
-                        }
-                    } else {
-                        Text(L10n.Settings.About.updatesNotAvailable)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                    
                     Link(L10n.Settings.About.originalBy,
                          destination: URL(string: "https://github.com/shanselman/babysmash")!)
                         .font(.caption)
@@ -289,7 +271,8 @@ struct SettingsView: View {
     
     private func resetToDefaults() {
         // Reset all AppStorage values to defaults
-        soundMode = .laughter
+        soundMode = .speech
+        exploreAlphabet = false
         fadeEnabled = true
         fadeAfter = 10.0
         showFaces = true
@@ -301,10 +284,9 @@ struct SettingsView: View {
         blockSystemKeys = false
         displayMode = "all"
         selectedDisplayIndex = 0
-        hasCompletedOnboarding = false
         
         // Reset language settings
-        speechLanguage = "en"
+        speechLanguage = Languages.preferredID
         secondaryLanguage = ""
         alternateSpeechLanguages = false
         
@@ -330,45 +312,47 @@ struct SettingsView: View {
     
     private var languageSection: some View {
         Section(L10n.Settings.Language.sectionTitle) {
-            Picker(L10n.Settings.Language.speechLanguage, selection: $speechLanguage) {
-                ForEach(LocalizedSpeechService.availableLanguages, id: \.code) { lang in
-                    Text(lang.name).tag(lang.code)
-                }
-            }
-            
-            Toggle(L10n.Settings.Language.bilingualMode, isOn: Binding(
-                get: { !secondaryLanguage.isEmpty },
-                set: { enabled in
-                    if enabled {
-                        // Default to Spanish if not already set
-                        secondaryLanguage = speechLanguage == "es" ? "en" : "es"
-                    } else {
-                        secondaryLanguage = ""
-                        alternateSpeechLanguages = false
-                    }
-                }
-            ))
-            
-            if !secondaryLanguage.isEmpty {
+            GameLanguagePicker()
+            Toggle("Explore the alphabet with any letter key", isOn: $exploreAlphabet)
+            Toggle(L10n.Settings.Language.bilingualMode, isOn: $alternateSpeechLanguages)
+            if alternateSpeechLanguages {
                 Picker(L10n.Settings.Language.secondaryLanguage, selection: $secondaryLanguage) {
-                    ForEach(LocalizedSpeechService.availableLanguages.filter { $0.code != speechLanguage }, id: \.code) { lang in
-                        Text(lang.name).tag(lang.code)
+                    ForEach(Languages.all.filter { $0.id != speechLanguage }) { pack in
+                        Text(verbatim: pack.name).tag(pack.id)
                     }
                 }
-                
-                Toggle(L10n.Settings.Language.alternateBetweenLanguages, isOn: $alternateSpeechLanguages)
-                
                 Text(L10n.Settings.Language.alternateDescription)
                     .font(.caption)
                     .foregroundStyle(.secondary)
+                VoiceAvailability(language: secondaryLanguage)
             }
-            
+
             Text(L10n.Settings.Language.changesDescription)
                 .font(.caption)
                 .foregroundStyle(.secondary)
+            Button("Open language packs folder") {
+                do {
+                    try FileManager.default.createDirectory(at: Languages.directory, withIntermediateDirectories: true)
+                    guard NSWorkspace.shared.open(Languages.directory) else { throw CocoaError(.fileReadUnknown) }
+                    packFolderError = nil
+                } catch {
+                    packFolderError = error.localizedDescription
+                }
+            }
+            if let packFolderError { Text(verbatim: packFolderError).font(.caption) }
         }
+        .onAppear { selectSecondary() }
+        .onChange(of: speechLanguage) { _, _ in selectSecondary() }
+        .onChange(of: alternateSpeechLanguages) { _, _ in selectSecondary() }
     }
     
+    private func selectSecondary() {
+        let others = Languages.all.filter { $0.id != speechLanguage }
+        if !others.contains(where: { $0.id == secondaryLanguage }) {
+            secondaryLanguage = others.first?.id ?? ""
+        }
+    }
+
     // MARK: - Theme Section
     
     private var themeSection: some View {
@@ -379,14 +363,14 @@ struct SettingsView: View {
             )) {
                 Section(L10n.Settings.Theme.builtIn) {
                     ForEach(BabySmashTheme.allBuiltIn) { theme in
-                        Text(theme.name).tag(theme)
+                        Text(verbatim: theme.localizedName).tag(theme)
                     }
                 }
                 
                 if !themeManager.customThemes.isEmpty {
                     Section(L10n.Settings.Theme.custom) {
                         ForEach(themeManager.customThemes) { theme in
-                            Text(theme.name).tag(theme)
+                            Text(verbatim: theme.localizedName).tag(theme)
                         }
                     }
                 }
@@ -402,7 +386,7 @@ struct SettingsView: View {
                     // Duplicate for editing
                     var copy = themeManager.currentTheme
                     copy.id = UUID()
-                    copy.name = "\(themeManager.currentTheme.name) Copy"
+                    copy.name = String(localized: "\(themeManager.currentTheme.localizedName) Copy")
                     copy.isBuiltIn = false
                     editingTheme = copy
                 } else {
@@ -414,7 +398,7 @@ struct SettingsView: View {
             Button(L10n.Settings.Theme.createNewTheme) {
                 var newTheme = BabySmashTheme.classic
                 newTheme.id = UUID()
-                newTheme.name = "New Theme"
+                newTheme.name = String(localized: "New Theme")
                 newTheme.isBuiltIn = false
                 editingTheme = newTheme
                 showThemeEditor = true
@@ -462,9 +446,9 @@ struct SettingsView: View {
     
     private func tierName(_ tier: PerformanceMonitor.PerformanceTier) -> String {
         switch tier {
-        case .high: return "High"
-        case .medium: return "Medium"
-        case .low: return "Low"
+        case .high: return String(localized: "High")
+        case .medium: return String(localized: "Medium")
+        case .low: return String(localized: "Low")
         }
     }
     
@@ -510,4 +494,27 @@ struct SettingsView: View {
 
 #Preview {
     SettingsView()
+}
+
+struct GameLanguagePicker: View {
+    @AppStorage("speechLanguage") private var selection = Languages.preferredID
+
+    var body: some View {
+        Picker(L10n.Settings.Language.speechLanguage, selection: $selection) {
+            ForEach(Languages.all) { pack in
+                Text(verbatim: pack.name).tag(pack.id)
+            }
+        }
+        VoiceAvailability(language: selection)
+    }
+}
+
+private struct VoiceAvailability: View {
+    let language: String
+    var body: some View {
+        if SpeechService.voice(for: Languages.pack(language)) == nil {
+            Text("To hear this language, add its voice in System Settings → Accessibility → Spoken Content or Read & Speak.")
+                .font(.caption)
+        }
+    }
 }

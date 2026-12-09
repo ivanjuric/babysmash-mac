@@ -13,8 +13,13 @@ struct babysmashApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
     
     init() {
-        // Initialize SparkleController for manual update checks
-        _ = SparkleController.shared
+        // A removable custom pack may have been selected on the previous launch.
+        let defaults = UserDefaults.standard
+        if let id = defaults.string(forKey: "speechLanguage"),
+           !Languages.all.contains(where: { $0.id == id }) {
+            defaults.set(Languages.preferredID, forKey: "speechLanguage")
+        }
+
     }
     
     var body: some Scene {
@@ -36,17 +41,11 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     /// Reference to multi-monitor manager.
     private let multiMonitorManager = MultiMonitorManager.shared
     
-    /// Debug mode: Set to true to disable kiosk mode during development
-    /// This allows normal window behavior, dock, menu bar, and app switching
-    #if DEBUG
-    private let debugDisableKioskMode = true
-    #else
-    private let debugDisableKioskMode = true
-    #endif
-    
     func applicationDidFinishLaunching(_ notification: Notification) {
         // Create windows for all screens based on current settings
+        NSApp.presentationOptions = [.hideDock, .hideMenuBar]
         createGameWindows()
+        NSApp.activate(ignoringOtherApps: true)
         
         // Monitor for screen configuration changes
         NotificationCenter.default.addObserver(
@@ -70,6 +69,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         SystemKeyBlocker.shared.stopBlocking()
         sharedViewModel.stopKeyboardMonitoring()
         closeAllGameWindows()
+        NSApp.presentationOptions = []
     }
     
     /// Called when screen configuration changes (monitors added/removed).
@@ -119,6 +119,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         )
         
         // Use custom hosting view that prevents constraint loops
+        window.isReleasedWhenClosed = false
         let hostingView = StableHostingView(rootView: contentView)
         hostingView.translatesAutoresizingMaskIntoConstraints = true
         hostingView.autoresizingMask = [.width, .height]
@@ -129,35 +130,14 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         window.titlebarAppearsTransparent = true
         window.titleVisibility = .hidden
         
-        // Kiosk mode: cover entire screen including menu bar (unless debug mode)
-        if !debugDisableKioskMode {
-            window.level = NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.maximumWindow)))
-            window.collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle]
-        } else {
-            // Debug mode: normal window level, allow interaction with other apps
-            window.level = .normal
-            window.collectionBehavior = []
-        }
-        
-        // Set window to cover entire screen (including menu bar area)
         window.setFrame(screen.frame, display: true)
         window.makeKeyAndOrderFront(nil)
-        
-        // Hide the dock and menu bar when our window is active (unless debug mode)
-        if !debugDisableKioskMode {
-            NSApp.presentationOptions = [.hideDock, .hideMenuBar, .disableProcessSwitching]
-        }
         
         return window
     }
     
     /// Closes all game windows.
     private func closeAllGameWindows() {
-        // Restore normal presentation (show dock and menu bar) only if we changed it
-        if !debugDisableKioskMode {
-            NSApp.presentationOptions = []
-        }
-        
         for window in gameWindows {
             window.close()
         }

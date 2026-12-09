@@ -34,10 +34,10 @@ final class PerformanceMonitor: ObservableObject {
         
         var localizedName: String {
             switch self {
-            case .auto: return "Auto"
-            case .high: return "High Quality"
-            case .balanced: return "Balanced"
-            case .low: return "Battery Saver"
+            case .auto: return String(localized: L10n.PerformanceModeNames.auto)
+            case .high: return String(localized: L10n.PerformanceModeNames.highQuality)
+            case .balanced: return String(localized: L10n.PerformanceModeNames.balanced)
+            case .low: return String(localized: L10n.PerformanceModeNames.batterySaver)
             }
         }
     }

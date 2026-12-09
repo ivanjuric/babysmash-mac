@@ -1,96 +1,33 @@
-//
-//  WordFinder.swift
-//  babysmash
-//
-//  Created by James Montemagno on 1/4/26.
-//
-
 import Foundation
-import SwiftUI
 
-class WordFinder {
+final class WordFinder {
     static let shared = WordFinder()
-    
+
+    private var loadedID: String?
     private var dictionary: Set<String> = []
-    private var typedLetters: [Character] = []
-    private let maxLetterHistory = 20
-    
-    @AppStorage("speechLanguage") private var speechLanguage: String = "en"
-    private var loadedLanguage: String = ""
-    
-    private init() {
-        loadDictionary()
-    }
-    
-    private func loadDictionary() {
-        // Try to load language-specific word list first
-        let resourceName = speechLanguage == "en" ? "Words" : "Words_\(speechLanguage)"
-        
-        if let url = Bundle.main.url(forResource: resourceName, withExtension: "txt"),
-           let contents = try? String(contentsOf: url, encoding: .utf8) {
-            dictionary = Set(
-                contents
-                    .components(separatedBy: .newlines)
-                    .map { $0.trimmingCharacters(in: .whitespaces).lowercased() }
-                    .filter { !$0.isEmpty && $0.count >= 2 }
-            )
-            loadedLanguage = speechLanguage
-            print("Loaded \(dictionary.count) words for language: \(speechLanguage)")
-        } else {
-            // Fall back to English word list
-            if let url = Bundle.main.url(forResource: "Words", withExtension: "txt"),
-               let contents = try? String(contentsOf: url, encoding: .utf8) {
-                dictionary = Set(
-                    contents
-                        .components(separatedBy: .newlines)
-                        .map { $0.trimmingCharacters(in: .whitespaces).lowercased() }
-                        .filter { !$0.isEmpty && $0.count >= 2 }
-                )
-                loadedLanguage = "en"
-                print("Loaded \(dictionary.count) English words (fallback)")
-            } else {
-                print("Failed to load dictionary")
+    private var history = ""
+
+    func addLetter(_ glyph: String, pack: LanguagePack) -> String? {
+        if loadedID != pack.id {
+            var words = pack.words ?? []
+            if pack.id == "en", let url = Bundle.main.url(forResource: "Words", withExtension: "txt"),
+               let text = try? String(contentsOf: url, encoding: .utf8) {
+                words += text.components(separatedBy: .newlines)
             }
+            dictionary = Set(words.map { $0.trimmingCharacters(in: .whitespaces).lowercased(with: pack.locale) })
+            loadedID = pack.id
+            reset()
         }
-    }
-    
-    /// Reloads the dictionary if the language has changed.
-    private func ensureDictionaryLoaded() {
-        if loadedLanguage != speechLanguage {
-            loadDictionary()
-        }
-    }
-    
-    func addLetter(_ letter: Character) -> String? {
-        ensureDictionaryLoaded()
-        
-        if let lowercased = letter.lowercased().first {
-            typedLetters.append(lowercased)
-        }
-        
-        // Keep history limited
-        if typedLetters.count > maxLetterHistory {
-            typedLetters.removeFirst()
-        }
-        
-        // Check for words (minimum 2 letters)
-        return findWord()
-    }
-    
-    private func findWord() -> String? {
-        // Check suffixes of typed letters for valid words
-        for startIndex in 0..<typedLetters.count {
-            let suffix = String(typedLetters[startIndex...])
+        history = String((history + glyph.lowercased(with: pack.locale)).suffix(20))
+        for index in history.indices {
+            let suffix = String(history[index...])
             if suffix.count >= 2 && dictionary.contains(suffix) {
-                // Clear the matched portion
-                typedLetters.removeAll()
-                return suffix.capitalized
+                reset()
+                return suffix
             }
         }
         return nil
     }
-    
-    func reset() {
-        typedLetters.removeAll()
-    }
+
+    func reset() { history = "" }
 }

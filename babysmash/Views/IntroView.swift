@@ -22,6 +22,7 @@ struct FloatingShape: Identifiable {
 /// Intro screen shown on app launch with controls and animations
 struct IntroView: View {
     let onDismiss: () -> Void
+    let onSetup: () -> Void
     
     @State private var floatingShapes: [FloatingShape] = []
     @State private var titleScale: CGFloat = 0.5
@@ -54,16 +55,16 @@ struct IntroView: View {
                 }
                 
                 // Main content
-                VStack(spacing: 40) {
+                VStack(spacing: 16) {
                     Spacer()
                     
                     // App title
                     VStack(spacing: 16) {
                         Text("👶")
-                            .font(.system(size: 80))
+                            .font(.system(size: 50))
                         
                         Text(L10n.Intro.title)
-                            .font(.system(size: 72, weight: .heavy, design: .rounded))
+                            .font(.system(size: 54, weight: .heavy, design: .rounded))
                             .foregroundStyle(
                                 LinearGradient(
                                     colors: [.pink, .purple, .blue, .cyan],
@@ -83,7 +84,9 @@ struct IntroView: View {
                     Spacer()
                     
                     // Controls section
-                    VStack(spacing: 24) {
+                    VStack(spacing: 18) {
+                        GameLanguagePicker()
+                            .foregroundStyle(.white)
                         Text(L10n.Intro.howToPlay)
                             .font(.system(size: 28, weight: .bold, design: .rounded))
                             .foregroundStyle(.white)
@@ -91,11 +94,11 @@ struct IntroView: View {
                         VStack(alignment: .leading, spacing: 16) {
                             controlRow(icon: "keyboard", resource: L10n.Intro.instructionKeyboard)
                             controlRow(icon: "computermouse", resource: L10n.Intro.instructionMouse)
-                            controlRow(icon: "speaker.wave.3", resource: L10n.Intro.instructionSound)
+                            controlRow(icon: "escape", resource: "Press ⌥⌘Q and confirm to quit")
                             controlRow(icon: "gearshape", resource: L10n.Intro.instructionSettings)
                         }
                     }
-                    .padding(.vertical, 32)
+                    .padding(.vertical, 18)
                     .padding(.horizontal, 48)
                     .background(
                         RoundedRectangle(cornerRadius: 24)
@@ -108,7 +111,8 @@ struct IntroView: View {
                     Spacer()
                     
                     // Click to start prompt
-                    Text(L10n.Intro.clickToStart)
+                    Button(action: dismissWithAnimation) {
+                        Text(L10n.Intro.clickToStart)
                         .font(.system(size: 22, weight: .semibold, design: .rounded))
                         .foregroundStyle(.white.opacity(0.9))
                         .padding(.horizontal, 32)
@@ -123,36 +127,39 @@ struct IntroView: View {
                         )
                         .scaleEffect(promptPulse ? 1.05 : 1.0)
                         .opacity(promptOpacity)
-                    
-                    // Exit button
-                    Button(action: {
-                        NSApplication.shared.terminate(nil)
-                    }) {
-                        HStack(spacing: 8) {
-                            Image(systemName: "xmark.circle")
-                            Text(L10n.General.quit)
-                        }
-                        .font(.system(size: 16, weight: .medium, design: .rounded))
-                        .foregroundStyle(.white.opacity(0.7))
-                        .padding(.horizontal, 20)
-                        .padding(.vertical, 10)
-                        .background(
-                            Capsule()
-                                .fill(.white.opacity(0.1))
-                        )
                     }
                     .buttonStyle(.plain)
-                    .opacity(controlsOpacity)
                     
-                    Spacer()
-                        .frame(height: 40)
+                    HStack {
+                        Button("Set up play…", action: onSetup)
+                            .buttonStyle(.bordered)
+                        // Exit button
+                        Button(action: {
+                            NSApplication.shared.terminate(nil)
+                        }) {
+                            HStack(spacing: 8) {
+                                Image(systemName: "xmark.circle")
+                                Text(L10n.General.quit)
+                            }
+                            .font(.system(size: 16, weight: .medium, design: .rounded))
+                            .foregroundStyle(.white.opacity(0.7))
+                            .padding(.horizontal, 20)
+                            .padding(.vertical, 10)
+                            .background(
+                                Capsule()
+                                    .fill(.white.opacity(0.1))
+                            )
+                        }
+                        .buttonStyle(.plain)
+                        .opacity(controlsOpacity)
+
+                    }
+
+                    Spacer(minLength: 10)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
             .contentShape(Rectangle())
-            .onTapGesture {
-                dismissWithAnimation()
-            }
             .onAppear {
                 initializeShapes(in: geometry.size)
                 startAnimations()
@@ -302,5 +309,5 @@ struct IntroView: View {
 }
 
 #Preview {
-    IntroView(onDismiss: {})
+    IntroView(onDismiss: {}, onSetup: {})
 }

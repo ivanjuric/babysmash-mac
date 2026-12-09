@@ -1,0 +1,240 @@
+{
+  "id": "hr",
+  "name": "Hrvatski",
+  "voice": "hr-HR",
+  "letters": [
+    "A",
+    "B",
+    "C",
+    "Č",
+    "Ć",
+    "D",
+    "DŽ",
+    "Đ",
+    "E",
+    "F",
+    "G",
+    "H",
+    "I",
+    "J",
+    "K",
+    "L",
+    "LJ",
+    "M",
+    "N",
+    "NJ",
+    "O",
+    "P",
+    "R",
+    "S",
+    "Š",
+    "T",
+    "U",
+    "V",
+    "Z",
+    "Ž"
+  ],
+  "digits": [
+    "0",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9"
+  ],
+  "pronunciations": {
+    "A": "a",
+    "B": "be",
+    "C": "ce",
+    "Č": "če",
+    "Ć": "će",
+    "D": "de",
+    "DŽ": "dže",
+    "Đ": "đe",
+    "E": "e",
+    "F": "ef",
+    "G": "ge",
+    "H": "ha",
+    "I": "i",
+    "J": "je",
+    "K": "ka",
+    "L": "el",
+    "LJ": "elj",
+    "M": "em",
+    "N": "en",
+    "NJ": "enj",
+    "O": "o",
+    "P": "pe",
+    "R": "er",
+    "S": "es",
+    "Š": "eš",
+    "T": "te",
+    "U": "u",
+    "V": "ve",
+    "Z": "ze",
+    "Ž": "že",
+    "0": "nula",
+    "1": "jedan",
+    "2": "dva",
+    "3": "tri",
+    "4": "četiri",
+    "5": "pet",
+    "6": "šest",
+    "7": "sedam",
+    "8": "osam",
+    "9": "devet"
+  },
+  "shapePhrase": "{color} {shape}",
+  "shapes": {
+    "circle": {
+      "name": "krug",
+      "form": "m"
+    },
+    "oval": {
+      "name": "oval",
+      "form": "m"
+    },
+    "rectangle": {
+      "name": "pravokutnik",
+      "form": "m"
+    },
+    "square": {
+      "name": "kvadrat",
+      "form": "m"
+    },
+    "triangle": {
+      "name": "trokut",
+      "form": "m"
+    },
+    "hexagon": {
+      "name": "šesterokut",
+      "form": "m"
+    },
+    "trapezoid": {
+      "name": "trapez",
+      "form": "m"
+    },
+    "star": {
+      "name": "zvijezda",
+      "form": "f"
+    },
+    "heart": {
+      "name": "srce",
+      "form": "n"
+    }
+  },
+  "colors": {
+    "red": {
+      "m": "crveni",
+      "f": "crvena",
+      "n": "crveno"
+    },
+    "blue": {
+      "m": "plavi",
+      "f": "plava",
+      "n": "plavo"
+    },
+    "yellow": {
+      "m": "žuti",
+      "f": "žuta",
+      "n": "žuto"
+    },
+    "green": {
+      "m": "zeleni",
+      "f": "zelena",
+      "n": "zeleno"
+    },
+    "purple": {
+      "m": "ljubičasti",
+      "f": "ljubičasta",
+      "n": "ljubičasto"
+    },
+    "pink": {
+      "m": "ružičasti",
+      "f": "ružičasta",
+      "n": "ružičasto"
+    },
+    "orange": {
+      "m": "narančasti",
+      "f": "narančasta",
+      "n": "narančasto"
+    },
+    "cyan": {
+      "m": "tirkizni",
+      "f": "tirkizna",
+      "n": "tirkizno"
+    },
+    "mint": {
+      "m": "mentol-zeleni",
+      "f": "mentol-zelena",
+      "n": "mentol-zeleno"
+    },
+    "black": {
+      "m": "crni",
+      "f": "crna",
+      "n": "crno"
+    },
+    "white": {
+      "m": "bijeli",
+      "f": "bijela",
+      "n": "bijelo"
+    },
+    "brown": {
+      "m": "smeđi",
+      "f": "smeđa",
+      "n": "smeđe"
+    },
+    "gray": {
+      "m": "sivi",
+      "f": "siva",
+      "n": "sivo"
+    }
+  },
+  "words": [
+    "mama",
+    "tata",
+    "baka",
+    "djed",
+    "beba",
+    "brat",
+    "seka",
+    "pas",
+    "maca",
+    "mačka",
+    "miš",
+    "konj",
+    "žaba",
+    "riba",
+    "patka",
+    "sova",
+    "jež",
+    "zec",
+    "lav",
+    "slon",
+    "kuća",
+    "more",
+    "sunce",
+    "srce",
+    "nos",
+    "oko",
+    "uho",
+    "ruka",
+    "noga",
+    "voda",
+    "lopta",
+    "brod",
+    "vlak",
+    "auto",
+    "čaj",
+    "ćuk",
+    "đak",
+    "džep",
+    "ljuljačka",
+    "njiva",
+    "žir"
+  ]
+}
